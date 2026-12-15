@@ -1,0 +1,571 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>知序 FDE 系统设计方案</title><style>*{box-sizing:border-box}body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;color:#163348;background:#e7edf0;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:296.7mm;margin:22px auto;position:relative;background:white;padding:11mm 14mm 0;break-after:page;box-shadow:0 6px 30px #18365319;--u:15px}
+.page:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;letter-spacing:.6px}
+header{height:30px;border-bottom:1.4px solid #b1c4ce;color:#1c4458;padding-bottom:13px}
+header strong:before{content:'';display:inline-block;width:9px;height:9px;background:#008273;margin-right:8px;transform:rotate(45deg)}
+header span{color:#506c7a;font-size:12px}
+footer{position:absolute;bottom:8mm;left:14mm;right:14mm;border-top:1px solid #c6d6de;padding-top:10px;color:#506573;font-size:11.5px}
+footer b{font:600 12px Menlo,monospace;color:#226256}
+.eyebrow{margin:calc(var(--u)*1.45) 0 6px;font-weight:600;font-size:14px;color:#007869;letter-spacing:1.5px}
+main{font-size:var(--u);line-height:1.68;display:flow-root}
+h1{font-size:2.04em;font-weight:600;line-height:1.38;letter-spacing:-.45px;margin:0 0 .29em;color:#122e44}
+h2{font-size:1.21em;line-height:1.45;margin:1em 0 .45em;font-weight:600;display:flex;align-items:center;color:#133956}
+h2:before{content:"";display:block;width:4px;height:17px;margin-right:10px;background:#008473}
+p{margin:.65em 0;overflow-wrap:anywhere;color:#294557;text-align:justify}strong{font-weight:600;color:#13354a}
+.intro{color:#465f71;font-size:1.03em;margin-top:.4em;margin-bottom:.9em}
+figure{margin:1.15em 0;break-inside:avoid}
+figcaption{font-size:.83em;color:#486674;margin:.45em 0 0;letter-spacing:.2px}figure svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:.5em 0 .98em;font-size:.94em;line-height:1.58}
+td,th{padding:.57em .77em;vertical-align:top;overflow-wrap:anywhere}
+th{color:white;background:#193b51;text-align:left;font-weight:500}
+td{border-bottom:1px solid #d4e0e6}
+tr:nth-child(even) td{background:#f3f7f9}
+tr td:first-child{color:#0b645d;font-weight:600}
+th:first-child{width:22%}th:nth-child(2){width:39%}
+#p2 th:nth-child(2){width:34%}#p9 th:first-child,#p12 th:first-child{width:17%}#p11 th:first-child{width:22%}#p11 th:nth-child(2){width:auto}
+#p12 table{font-size:.9em}#p12 th:nth-child(2){width:36%}
+blockquote{margin:1.1em 0 0;padding:.75em 1em .75em 1.05em;border-left:3px solid #028476;background:#e9f6f2;font-size:.96em}blockquote p{margin:0;color:#174f4a}
+code{font: .9em Menlo,monospace;overflow-wrap:anywhere;line-height:1.45;color:#1c557c}
+pre{margin:.65em 0;background:#eff4f9;border:1px solid #dae5ec;padding:.7em 1.1em;white-space:pre-wrap;line-height:1.54}
+pre code{font-family:Menlo,'PingFang SC',monospace;color:#173e59}
+nav{position:fixed;left:max(14px, calc(50% - 633px));top:34px;width:196px;max-height:91vh;overflow:auto;color:#30495c}nav h3{margin:3px 5px 12px;font-size:16px}
+nav a{display:block;color:inherit;text-decoration:none;font-size:13px;padding:6px 5px;border-bottom:1px solid #d0dde3}
+nav a:hover{color:#00776B;background:#fff}nav b{margin-right:9px;font:12px Menlo,monospace;color:#00776b}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none}nav{display:none}}
+@media screen and (max-width:1250px){nav{margin:10px auto;position:static;width:min(95%,210mm);display:flex;flex-wrap:wrap;align-items:center}nav h3{width:100%;margin-bottom:0}nav a{margin-right:8px}}
+@media screen and (max-width:795px){.page{height:auto;width:100%;padding:24px 5vw}footer{position:static;margin-top:22px}main{font-size:15px}h1{font-size:1.65em}figure{overflow-x:auto}figure svg{min-width:630px}td,th{padding:.5em;font-size:13px}header span{font-size:10px}footer{font-size:10px}}
+</style></head><body><nav><h3>方案目录</h3><a href="#p1"><b>01</b>设计总览</a><a href="#p2"><b>02</b>系统架构</a><a href="#p3"><b>03</b>一期 · 会话来源</a><a href="#p4"><b>04</b>一期 · 分析与跟进</a><a href="#p5"><b>05</b>共享与存储</a><a href="#p6"><b>06</b>业务定制</a><a href="#p7"><b>07</b>二期 · 内容生产</a><a href="#p8"><b>08</b>二期 · 渠道执行</a><a href="#p9"><b>09</b>二期 · 数据回收</a><a href="#p10"><b>10</b>经营复盘</a><a href="#p11"><b>11</b>部署与恢复</a><a href="#p12"><b>12</b>工程索引</a><a href="#p13"><b>13</b>验收与演进</a><a href="#p14"><b>14</b>角色与权限</a><a href="#p15"><b>15</b>三期 · 本地实施</a></nav><section class="page" id="p1" style="--u:15.4px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">01　设计总览</div><h1>知序 FDE 系统设计方案</h1><p class="intro">团队用同一个本地工作台管理内容获客和销售跟进。销售可以回到对话核实每条候选事实，主管可以从作品追踪咨询和商机结果。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="537" viewBox="0 0 940 537" role="img" aria-label="业务主流程，从内容到成交，复盘回到下一轮选题" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>业务主流程，从内容到成交，复盘回到下一轮选题</title><defs><marker id="arrow537_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow537_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow537_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow537_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><text x="21" y="44" fill="#2458AC" font-size="20" font-weight="700" text-anchor="start">A</text><text x="21" y="73" fill="#2458AC" font-size="21" font-weight="600" text-anchor="start">内容获客</text><text x="21" y="98" fill="#53697A" font-size="16" font-weight="400" text-anchor="start">编辑与审核</text><text x="21" y="202" fill="#00776B" font-size="20" font-weight="700" text-anchor="start">B</text><text x="21" y="231" fill="#00776B" font-size="21" font-weight="600" text-anchor="start">渠道执行</text><text x="21" y="256" fill="#53697A" font-size="16" font-weight="400" text-anchor="start">主管核验</text><text x="21" y="360" fill="#132E44" font-size="20" font-weight="700" text-anchor="start">C</text><text x="21" y="389" fill="#132E44" font-size="21" font-weight="600" text-anchor="start">销售跟进</text><text x="21" y="414" fill="#53697A" font-size="16" font-weight="400" text-anchor="start">客户负责人</text><rect x="145" y="20" width="230" height="88" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="260.0" y="59.0" fill="#2458AC" font-size="21" font-weight="600" text-anchor="middle">素材与选题</text><text x="260.0" y="85.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">公开来源或自有内容</text><rect x="416" y="20" width="230" height="88" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="531.0" y="59.0" fill="#2458AC" font-size="21" font-weight="600" text-anchor="middle">编辑草稿</text><text x="531.0" y="85.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">规则模板或方舟生成</text><rect x="687" y="20" width="230" height="88" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="802.0" y="59.0" fill="#A35718" font-size="21" font-weight="600" text-anchor="middle">人工审核</text><text x="802.0" y="85.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">事实、隐私、商业声明</text><rect x="687" y="178" width="230" height="88" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="802.0" y="217.0" fill="#A35718" font-size="21" font-weight="600" text-anchor="middle">确认提交</text><text x="802.0" y="243.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">核验目标账号与素材</text><rect x="416" y="178" width="230" height="88" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="531.0" y="217.0" fill="#00776B" font-size="21" font-weight="600" text-anchor="middle">核验平台作品</text><text x="531.0" y="243.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">长链接绑定作品 ID</text><rect x="145" y="178" width="230" height="88" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="260.0" y="217.0" fill="#00776B" font-size="21" font-weight="600" text-anchor="middle">指标回收</text><text x="260.0" y="243.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">后台观测或累计报表</text><rect x="145" y="336" width="230" height="88" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="260.0" y="375.0" fill="#A35718" font-size="21" font-weight="600" text-anchor="middle">咨询与授权</text><text x="260.0" y="401.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">核对客户与来源作品</text><rect x="416" y="336" width="230" height="88" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="531.0" y="375.0" fill="#132E44" font-size="21" font-weight="600" text-anchor="middle">证据与跟进</text><text x="531.0" y="401.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">核实需求、跟踪承诺</text><rect x="687" y="336" width="230" height="88" rx="10" stroke="#132E44" stroke-width="1.3" fill="#132E44"/><text x="802.0" y="375.0" fill="#FFFFFF" font-size="21" font-weight="600" text-anchor="middle">商机复盘</text><text x="802.0" y="401.0" fill="#D6E4EE" font-size="16.5" font-weight="400" text-anchor="middle">赢单、流失与投入</text><path d="M375 64H411" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M646 64H682" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M802 108V173" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M687 222H651" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M416 222H380" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M375 380H411" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M646 380H682" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_0)" /><path d="M475 266V301H260V331" fill="none" stroke="#A35718" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_3)" /><text x="493" y="294" fill="#A35718" font-size="16" font-weight="500" text-anchor="start">客户主动咨询并确认来源</text><path d="M188 266V282H122V475H798V429" fill="none" stroke="#00776B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_1)" stroke-dasharray="7 5"/><text x="455" y="467" fill="#00776B" font-size="16" font-weight="500" text-anchor="middle">对照作品指标、有效线索和商机结果</text><path d="M917 380H932V502H5V128H260V113" fill="none" stroke="#2458AC" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow537_2)" stroke-dasharray="7 5"/><text x="621" y="527" fill="#2458AC" font-size="16" font-weight="500" text-anchor="middle">人工选择下一轮选题或调整业务方案</text></svg><figcaption>图 01　业务主流程 · 实线为操作路径，虚线为复盘与反馈</figcaption></figure><h2>三个阶段各自交付什么</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>使用者与交付能力</th>
+<th>当前边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一期 · AI 销售助手</td>
+<td>销售核实客户信息，处理承诺、任务和商机。主管复盘团队表现。</td>
+<td>本地导入与建档可用。个人微信需提供可读来源。</td>
+</tr>
+<tr>
+<td>二期 · AI 内容获客</td>
+<td>编辑按业务创作，主管核验发布，团队跟踪作品表现和咨询来源。</td>
+<td>浏览器适配已做隔离演练。真实平台待验收。</td>
+</tr>
+<tr>
+<td>三期 · FDE 平台</td>
+<td>将多行业共用的连接、权限、任务和审计能力独立管理。</td>
+<td>已提供五角色面板、业务对象及内部审批。使用方式见第 14、15 页。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>首次试点先关联一篇历史作品，导入一份累计报表，再把一条获得授权的咨询关联到它。完成一次跟进后检查来源、证据、成本和商机是否一致。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>01　/　15</b></footer></section><section class="page" id="p2" style="--u:14.2px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">02　系统架构</div><h1>工作台如何在 Mac 上运行</h1><p class="intro">本机运行一个 Python 服务，浏览器加载随项目交付的前端。业务数据由服务统一读写。销售助手、独立内容库和演示区分别启动，互不自动同步。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="332" viewBox="0 0 940 332" role="img" aria-label="Mac 本地执行架构与三条外部边界" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>Mac 本地执行架构与三条外部边界</title><defs><marker id="arrow332_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow332_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow332_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow332_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="7" width="925" height="55" rx="10" stroke="#132E44" stroke-width="1.3" fill="#132E44"/><text x="469.5" y="40.5" fill="#FFFFFF" font-size="19" font-weight="600" text-anchor="middle">本机浏览器  ·  React 工作台  /  静态包  /  主管、销售、运维</text><path d="M467 62V89" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><rect x="7" y="94" width="925" height="54" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="469.5" y="127.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">127.0.0.1  ·  POST /api  ·  会话、角色、业务范围与版本校验</text><path d="M150 148V176" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><rect x="7" y="181" width="287" height="74" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="150.5" y="213.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">销售服务</text><text x="150.5" y="239.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">建档 / 导入 / 承诺</text><path d="M150 255V278" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><path d="M469 148V176" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><rect x="326" y="181" width="287" height="74" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="469.5" y="213.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">内容与渠道服务</text><text x="469.5" y="239.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">素材 / 发布 / 回流</text><path d="M469 255V278" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><path d="M788 148V176" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><rect x="645" y="181" width="287" height="74" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="788.5" y="213.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">本地执行器</text><text x="788.5" y="239.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">目录 / Chrome / 提醒</text><path d="M788 255V278" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow332_0)" /><rect x="7" y="283" width="925" height="44" rx="10" stroke="#132E44" stroke-width="1.3" fill="#132E44"/><text x="469.5" y="311.0" fill="#FFFFFF" font-size="18" font-weight="600" text-anchor="middle">业务文档加密存储  ·  SQLite 默认  /  正式工作区可选 PostgreSQL</text></svg><figcaption>图 02　本机服务的分层与存储</figcaption></figure><h2>三种运行方式</h2>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>默认端口与目录</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正式工作台</td>
+<td>8766 · <code>.local/workspace</code></td>
+<td>联用客户、内容与商机。要追踪成交来源，选这个入口。</td>
+</tr>
+<tr>
+<td>独立内容库</td>
+<td>8767 · <code>.local/content</code></td>
+<td>只用选题、渠道、匿名线索和复盘。单独创建主管，不连接销售客户。</td>
+</tr>
+<tr>
+<td>演示空间</td>
+<td>8765 · <code>.local/demo</code></td>
+<td>虚构资料、自动登录。双平台演练使用本地模拟页面。</td>
+</tr>
+</tbody>
+</table>
+<h2>数据离开本机的三个入口</h2>
+<p><strong>公开订阅。</strong> 主管设置可访问的 HTTPS RSS 或 Atom。开启日报后按计划读取，内容作为待核素材。</p>
+<p><strong>火山方舟。</strong> 单次分析由使用人确认。持续分析按客户单独授权。工作区密钥仅留在进程环境或内存，服务退出后需检查配置。</p>
+<p><strong>创作者服务。</strong> 主管打开独立 Chrome 会话，确认后才上传或读取作品。浏览器直接连接平台。回收期间保存选定指标，不把浏览器会话交给模型。</p>
+<blockquote>
+<p>模块索引　<code>server.py</code> 处理访问与后台任务，<code>storage.py</code> 负责事务和加密。主界面在 <code>ui/</code>，内容与渠道在 <code>growth/</code>，运行时静态资源在 <code>static/</code>。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>02　/　15</b></footer></section><section class="page" id="p3" style="--u:14.5px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">03　一期 · 会话来源</div><h1>从首次建档到增量导入</h1><p class="intro">自动化从文件进入指定目录开始。个人微信没有在本版接入全库后台同步。前台采集只适用于已获同意的单聊实验，必须核对发言人。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="218" viewBox="0 0 940 218" role="img" aria-label="会话入库与异常分支" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>会话入库与异常分支</title><defs><marker id="arrow218_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow218_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow218_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow218_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="9" width="205" height="86" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="109.5" y="47.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">授权与绑定</text><text x="109.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">确认双方或 peer</text><path d="M212 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_0)" /><rect x="247" y="9" width="205" height="86" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="349.5" y="47.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">检查批次</text><text x="349.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">文件稳定与摘要去重</text><path d="M452 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_0)" /><rect x="487" y="9" width="205" height="86" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="589.5" y="47.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">按来源增量</text><text x="589.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">连续重叠或消息 ID</text><path d="M692 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_0)" /><rect x="727" y="9" width="205" height="86" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="829.5" y="47.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">事务写入</text><text x="829.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">记录批次和消息</text><path d="M109 95v36" fill="none" stroke="#A35718" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_3)" /><rect x="7" y="136" width="205" height="75" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="109.5" y="168.5" fill="#A35718" font-size="18" font-weight="600" text-anchor="middle">身份不明</text><text x="109.5" y="194.5" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">停止导入，核对客户</text><path d="M349 95v36" fill="none" stroke="#00776B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_1)" /><rect x="247" y="136" width="205" height="75" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="349.5" y="168.5" fill="#00776B" font-size="18" font-weight="600" text-anchor="middle">文件已入库</text><text x="349.5" y="194.5" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">跳过本次重放</text><path d="M589 95v36" fill="none" stroke="#A35718" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_3)" /><rect x="487" y="136" width="205" height="75" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="589.5" y="168.5" fill="#A35718" font-size="18" font-weight="600" text-anchor="middle">断档或冲突</text><text x="589.5" y="194.5" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">人工复核或整批回滚</text><path d="M829 95v36" fill="none" stroke="#00776B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow218_1)" /><rect x="727" y="136" width="205" height="75" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="829.5" y="168.5" fill="#00776B" font-size="18" font-weight="600" text-anchor="middle">核实消息覆盖</text><text x="829.5" y="194.5" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">再判断是否仍待回复</text></svg><figcaption>图 03　导入判定与异常处理</figcaption></figure><h2>三类来源怎样判定一条新消息</h2>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>首次绑定</th>
+<th>后续处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>微信 ZIP / TXT</td>
+<td>确认我方和客户两个不同显示名。ZIP 内必须只有一份匹配的「聊天记录.txt」。</td>
+<td>时间、名字、正文生成指纹，按顺序比较上一批末尾与本批开头。只有唯一且不含歧义的连续重叠才能自动追加。</td>
+</tr>
+<tr>
+<td>业务系统 JSONL</td>
+<td>单文件一个 peer，逐行提供 id、peer、ts_ms、speaker、text。</td>
+<td>用 peer 和消息 ID 去重。撤回通过原 ID 使证据失效。相同 ID 内容冲突时回滚。</td>
+</tr>
+<tr>
+<td>Mac 前台 AX</td>
+<td>运行「采集会话.command」，核对成员、客户、前台会话和授权。</td>
+<td>约 90 秒内观察可见文本。用户确认提交至待复核区，逐条确认方向，时间为本机观测时间。</td>
+</tr>
+</tbody>
+</table>
+<h2>用相邻窗口检验连续性</h2>
+<p>首包有 A、B、C、D，次包有 C、D、E、F。两批连续重叠两条，追加 E 和 F，共六条。同一文件重放新增零条。仅重叠一条、重复锚点或断档都转人工核实。窗口内部漏行仍可能无法被发现。</p>
+<p><strong>首次建档</strong> 在「AI 建档」上传最多 4 MB、300 条的单聊文件，或输入带发言人标记的对话。预览凭据绑定当前登录，有效 15 分钟。核实名称、授权依据及已有档案后确认，姓名相同不自动合并。</p>
+<p><strong>持续导入</strong> 从「导入与复核」启用专属目录。每 2 秒扫描，连续两次稳定后处理。已有客户单批文件上限 16 MiB、正文 4 MiB、最多 2,000 条。历史片段需手动核实覆盖范围，再判断是否仍待回复。</p>
+<blockquote>
+<p>现场排查　先看客户授权、目录和双方名字，再检查批次状态。遇到歧义，重新选原包并指定已收录的前缀条数。不要把整个下载目录作为单个客户的监听目录。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>03　/　15</b></footer></section><section class="page" id="p4" style="--u:15.2px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">04　一期 · 分析与跟进</div><h1>让每个销售动作都有依据</h1><p class="intro">本地规则负责基础提取、联系偏好和任务时限。模型负责归纳、摘录和建议。客户负责人对事实、联系渠道和实际履约结果作决定。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="105" viewBox="0 0 940 105" role="img" aria-label="事实确认与任务形成" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>事实确认与任务形成</title><defs><marker id="arrow105_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="9" width="205" height="86" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="109.5" y="47.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">候选信息</text><text x="109.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">附发言人和原句</text><path d="M212 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="247" y="9" width="205" height="86" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="349.5" y="47.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">人工复核</text><text x="349.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">确认、修正或驳回</text><path d="M452 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="487" y="9" width="205" height="86" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="589.5" y="47.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">确认我方承诺</text><text x="589.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">核定截止时间</text><path d="M692 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="727" y="9" width="205" height="86" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="829.5" y="47.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">回填结果</text><text x="829.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">完成、延期或取消</text></svg><figcaption>图 04　销售事实进入待办的路径</figcaption></figure><h2>后台如何连续分析</h2>
+<table>
+<thead>
+<tr>
+<th>触发条件</th>
+<th>执行过程</th>
+<th>异常处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导入新消息或修订来源</td>
+<td>本地重算候选和待办。分析、云端授权及联系条件均满足，才进入持续模型队列。</td>
+<td>授权不足时停止外发。缺密钥时等待配置，仍可人工处理。</td>
+</tr>
+<tr>
+<td>连续对话</td>
+<td>通常静默 6 秒后执行，最长合并约 5 分钟。选最近至多 16 条有效消息，每条最多 500 字。</td>
+<td>任务领取后保留 120 秒租约。服务返回时检查任务令牌、修订号、授权和模型配置。</td>
+</tr>
+<tr>
+<td>模型返回</td>
+<td>按编号、发言人、允许字段和原句匹配证据。输出摘要、待核实建议、回复草稿和候选事实。</td>
+<td>拒绝失效结果。模型失败保留本地规则结果，可人工重试。</td>
+</tr>
+</tbody>
+</table>
+<h2>负责人每天如何处理</h2>
+<p><strong>先核实是否能联系。</strong> 「只文字」限制电话。客户明确拒联时暂停新的分析和触达建议，内部履约仍需处理。消息覆盖未核实或有待复核片段时，先回原渠道确认。</p>
+<p><strong>再处理事实和承诺。</strong> 预算取自客户原话，我方承诺取自销售明确的未来安排。确认或修正后锁定。更改已锁事实要先留理由解锁。确认我方承诺时填写截止时间，生成或更新关联待办。</p>
+<p><strong>最后登记结果。</strong> 复制草稿不会向微信发送，也不会关闭任务。实际回复、完成交付、延期或取消都需记录结果。系统按工作时段计算首响，约每 20 秒检查提醒，覆盖到期前 30 分钟和逾期两个级别。</p>
+<blockquote>
+<p>商机阶段　初步接洽 → 需求确认 → 方案沟通 → 商务决策 → 已赢单或已流失。终态需填写原因。超过七天未更新的非终态商机进入停滞统计。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>04　/　15</b></footer></section><section class="page" id="p5" style="--u:15.1px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">05　共享与存储</div><h1>客户、作品与数据权限</h1><p class="intro">每个工作区面向一个组织。业务方案用于区分字段、内容和归因范围。需要严格数据隔离的组织应使用独立工作区及密钥。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="229" viewBox="0 0 940 229" role="img" aria-label="业务实体及首来源归因" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>业务实体及首来源归因</title><defs><marker id="arrow229_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow229_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow229_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow229_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="8" y="6" width="254" height="80" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="135.0" y="41.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">业务方案 profile</text><text x="135.0" y="67.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">指引、字段、表单版本</text><rect x="345" y="6" width="248" height="80" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="469.0" y="41.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">作品 post</text><text x="469.0" y="67.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">关联业务与发布账号</text><rect x="676" y="6" width="254" height="80" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="803.0" y="41.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">渠道 channel</text><text x="803.0" y="67.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">账号标识、监听状态</text><rect x="8" y="142" width="254" height="80" rx="10" stroke="#132E44" stroke-width="1.3" fill="#132E44"/><text x="135.0" y="177.0" fill="#FFFFFF" font-size="19" font-weight="600" text-anchor="middle">客户 client</text><text x="135.0" y="203.0" fill="#D6E4EE" font-size="16.5" font-weight="400" text-anchor="middle">消息、证据、任务、商机</text><rect x="345" y="142" width="248" height="80" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="469.0" y="177.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">线索 growthLead</text><text x="469.0" y="203.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">按作品记录匿名咨询</text><rect x="676" y="142" width="254" height="80" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="803.0" y="177.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">渠道快照</text><text x="803.0" y="203.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">channelSnapshot</text><path d="M262 46H340" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M676 46H598" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M135 86V137" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M469 86V137" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M803 86V137" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M593 68H632V183H671" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_0)" /><path d="M262 182H292V69H340" fill="none" stroke="#2458AC" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow229_2)" /><text x="309" y="119" fill="#2458AC" font-size="16" font-weight="600" text-anchor="start">首来源</text></svg><figcaption>图 05　业务实体及来源关系 · 箭头表示关联方向</figcaption></figure><h2>谁能看到什么</h2>
+<table>
+<thead>
+<tr>
+<th>身份</th>
+<th>可执行操作</th>
+<th>权限边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>客户负责人</td>
+<td>查看本人负责的授权客户原文、核对事实、创建任务、维护业务记录和来源。</td>
+<td>原文通过单客户接口审计读取。聊天和业务记录不进入普通团队汇总。</td>
+</tr>
+<tr>
+<td>商机协作者</td>
+<td>查看获共享的商机和关联任务。</td>
+<td>不随商机共享聊天、事实候选和模型摘要。共享前检查任务标题、金额和备注。</td>
+</tr>
+<tr>
+<td>主管</td>
+<td>管理成员、方案、策略、渠道、备份和团队汇总。可管理团队稿件。</td>
+<td>主管身份本身不授予其他负责人的原文读取权。</td>
+</tr>
+<tr>
+<td>运维</td>
+<td>查看运行状态、异常计数和审计信息。</td>
+<td>无客户建档和内容渠道操作权限。</td>
+</tr>
+</tbody>
+</table>
+<h2>存储与授权变化</h2>
+<p>业务实体存入 <code>desk(kind, id, data)</code>，以类型和编号作联合主键。文档经 AES-GCM 加密，类型及编号绑定到认证数据。成员密码用 scrypt 校验。SQLite 采用写事务串行化，编辑时校验版本，过期操作刷新后再做。</p>
+<p><strong>移交客户</strong> 同时转交商机和任务，清空协作者，关闭监听及持续云端分析。未授权转移原始证据时隐藏旧消息并清理可见事实和业务记录，重新核对覆盖范围。</p>
+<p><strong>撤销授权</strong> 会清理当前客户的消息、事实、商机、任务、记录及作品关联，停止监听和分析。旧备份、导出与监听原文件需要另行管理。彻底删除档案需要额外确认。</p></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>05　/　15</b></footer></section><section class="page" id="p6" style="--u:15.4px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">06　业务定制</div><h1>用教培案例验证通用能力</h1><p class="intro">行业差异由业务方案承载。主管可以从空白创建业务，或将内置模板另存为新方案。以「科学课程咨询」为例，同一套流程还可以用于设备租赁或企业服务。</p><h2>第一步　确定需要核实的问题</h2>
+<p>在「业务定制 → 创建业务」填写名称、指引、至少一项提取字段和虚构示例。保存新版本前先试跑。本地规则使用关键词，方舟分析还会读业务指引、字段和核查清单。模板与示例会在工作区共享。</p>
+<blockquote>
+<p>示例指引　区分家长的目标、单次上限和学期预算。缺失项留空。每次只问一个影响匹配的问题。老师资质和档期未核实时只记录意向。不要索取孩子姓名、学校或承诺学习效果。</p>
+</blockquote>
+<h2>第二步　配置字段和重复登记的表单</h2>
+<pre><code class="language-text">学段=初一,初二,初三
+学习目标=实验,基础,兴趣,理解
+单次预算=每节,每次,一节
+可用时段=平日,周六,周日
+试听意愿=试听,试课,体验
+</code></pre>
+<pre><code class="language-text">供给核验=教师代号,课程核验,档期,价格,合同与退费
+试听记录=双方确认时间,实际到课,反馈,后续意向
+履约回访=实际交付,争议,负责人,处理结果
+佣金核对=支付方,计费约定,应收,实收,退费与续课
+</code></pre>
+<p>两段分别填入「提取字段与关键词」和「业务模块与表单字段」。每组最多 18 行，每行最多 18 项。保存后在客户的业务记录中选用。方案版本变更后，已有客户按需重新应用。</p>
+<h2>第三步　用一句话验收</h2>
+<p>「孩子初二，每次预算 200 元，周六想先试听，只发文字。」应得到学段、单次预算、时段、试听意愿和联系限制。顾问还需确认课程目标。不能推定总预算、已约课或已到课。</p>
+<blockquote>
+<p>表单记录供给、试听和结算事实。全局师资目录、排课、自动收付款与佣金结算尚未实现。有偿转介前由业务负责人核实可开展的范围。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>06　/　15</b></footer></section><section class="page" id="p7" style="--u:15.2px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">07　二期 · 内容生产</div><h1>从业务问题到一篇可发布的稿件</h1><p class="intro">先选择业务和读者，再选择来源。素材、选题和作品在同一工作区按业务组织。每个平台分别生成和审核一份稿件，便于核验实际发出的版本。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="105" viewBox="0 0 940 105" role="img" aria-label="内容生产与审核" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>内容生产与审核</title><defs><marker id="arrow105_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow105_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="9" width="205" height="86" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="109.5" y="47.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">准备素材</text><text x="109.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">来源与可用摘要</text><path d="M212 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="247" y="9" width="205" height="86" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="349.5" y="47.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">生成选题</text><text x="349.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">核对引用与角度</text><path d="M452 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="487" y="9" width="205" height="86" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="589.5" y="47.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">按平台起稿</text><text x="589.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">图文或视频脚本</text><path d="M692 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow105_0)" /><rect x="727" y="9" width="205" height="86" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="829.5" y="47.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">人工审核</text><text x="829.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">通过后才可发布</text></svg><figcaption>图 06　从素材到审核</figcaption></figure><h2>编辑每天做什么</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>工作台处理</th>
+<th>编辑需要检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内容策略</td>
+<td>主管配置目标读者、表达风格、公开订阅和每日更新。</td>
+<td>内容指引与销售分析指引分别维护，不挪用客户聊天。</td>
+</tr>
+<tr>
+<td>素材库</td>
+<td>记录标题、来源名、可选链接和摘要。相同链接或相同标题与摘要去重，每业务最多 100 条。</td>
+<td>核对使用权和事实，摘要去除个人信息及无关商业资料。</td>
+</tr>
+<tr>
+<td>选题日报</td>
+<td>本地模板取最近 3 份素材。方舟方式最多处理 12 份，返回至多 3 个选题，核验引文和来源编号。</td>
+<td>按实际客户问题选择一个切入角度。素材不足时允许少于三个选题。</td>
+</tr>
+<tr>
+<td>起稿与复核</td>
+<td>使用本地模板、自有稿或方舟。检查近似照抄、个人信息、焦虑、承诺和导流风险。</td>
+<td>核对引用、广告关系、AI 声明、画面与最终文案。模型建议需人工判断。</td>
+</tr>
+</tbody>
+</table>
+<h2>两种平台交付物</h2>
+<p><strong>小红书。</strong> 以问题或选课清单组织图文。审核后可在作品详情逐张导出 1080 × 1440 的 PNG 图片。注意长标题、正文分页和引用。</p>
+<p><strong>抖音。</strong> 生成口播与镜头脚本，可导出 1080 × 1920 的标题封面。视频需要自行准备。进入发布前确认描述栏是面向观众的文案，避免把分镜提示一并发布。</p>
+<blockquote>
+<p>定时边界　服务运行时在北京时间 08:00 后首次检查当天任务。订阅异常时沿用已有素材，当天已有选题则保留。日报使用本地模板，不自动调用付费模型或发布内容。修改待发布稿件后需重新审核。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>07　/　15</b></footer></section><section class="page" id="p8" style="--u:16.6px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">08　二期 · 渠道执行</div><h1>一次授权只对应一次提交尝试</h1><p class="intro">主管进入「渠道中心」，添加平台、账号昵称及平台标识。用专用 Chrome 窗口本人登录并核对身份。程序按业务、账号及本次登录隔离任务，不能自行证明实际登录人。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="320" viewBox="0 0 940 320" role="img" aria-label="从填稿到平台核验的发布任务状态" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>从填稿到平台核验的发布任务状态</title><defs><marker id="arrow320_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow320_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow320_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow320_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="8" width="205" height="80" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="109.5" y="43.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">准备中</text><text x="109.5" y="69.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">锁住已审核版本</text><path d="M212 48h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_0)" /><rect x="247" y="8" width="205" height="80" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="349.5" y="43.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">已填稿</text><text x="349.5" y="69.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">人工核对后授权</text><path d="M452 48h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_0)" /><rect x="487" y="8" width="205" height="80" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="589.5" y="43.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">待核验</text><text x="589.5" y="69.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">先写意图再点一次</text><path d="M692 48h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_0)" /><rect x="727" y="8" width="205" height="80" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="829.5" y="43.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">已核验</text><text x="829.5" y="69.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">绑定已发布作品</text><path d="M109 88V150" fill="none" stroke="#A35718" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_3)" /><text x="121" y="127" fill="#A35718" font-size="16" font-weight="400" text-anchor="start">控件缺失或文案变化</text><rect x="7" y="155" width="205" height="76" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="109.5" y="188.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">准备中断</text><text x="109.5" y="214.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">检查平台草稿</text><path d="M589 88V150" fill="none" stroke="#A35718" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_3)" /><text x="602" y="127" fill="#A35718" font-size="16" font-weight="400" text-anchor="start">超时、未跳转或审核中</text><rect x="487" y="155" width="205" height="76" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="589.5" y="188.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">留在待核验</text><text x="589.5" y="214.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">检查平台，不重发</text><path d="M692 193H829V93" fill="none" stroke="#00776B" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_1)" /><text x="816" y="178" fill="#00776B" font-size="16" font-weight="500" text-anchor="end">已证实发布</text><path d="M109 231V278H241" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_0)" /><path d="M589 231V250H419V264" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_0)" /><rect x="246" y="269" width="402" height="47" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="447.0" y="298.5" fill="#132E44" font-size="17" font-weight="600" text-anchor="middle">确认从未提交且无待审作品 → 已解除</text><path d="M648 292H716" fill="none" stroke="#2458AC" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow320_2)" stroke-dasharray="7 5"/><text x="826" y="298" fill="#2458AC" font-size="17" font-weight="500" text-anchor="middle">重新选择已审核稿件</text></svg><figcaption>图 07　发布任务与中断恢复</figcaption></figure><h2>发布前后的操作约束</h2>
+<p><strong>先核对上传目标。</strong> 选中本平台待发布稿件，打开空白图文或视频页面，核对账号。直接选文件最多 16 MB。大文件放入该账号素材目录，总计最多 512 MB。一次最多 18 张 PNG、JPG，或一条 MP4、MOV，实际还受平台限制。</p>
+<p><strong>再授权真实上传。</strong> 确认后锁定稿件版本，记录文件名和摘要，再上传和填写。此时可能产生平台草稿。系统回读标题与正文。页面变化或校验失败时中断。核对媒体顺序、上传进度、封面、声明及可见范围。</p>
+<p><strong>最后选择提交方式。</strong> 已经在平台手动发布的作品直接核验。由工作台提交时，勾选确认并输入账号标识。先把意图写入数据库，再尝试单次点击。二次弹窗、验证码和平台审核交由本人处理。</p>
+<blockquote>
+<p>同一账号仅允许一个未决任务。断线、重启和页面不跳转都不会触发自动重发。只有在平台验证已发布并回填完整链接后才计入已核验作品。人工绕过系统、跨工作区重复操作不在此保护范围内。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>08　/　15</b></footer></section><section class="page" id="p9" style="--u:14.7px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">09　二期 · 数据回收</div><h1>按作品编号把指标写回工作台</h1><p class="intro">先绑定作品，再收指标。已有稿件从「发布任务」核验。库中没有的历史作品用「关联历史作品」填写标题、长链接和实际发布时间，不需要补造草稿。</p><figure><svg xmlns="http://www.w3.org/2000/svg" width="940" height="106" viewBox="0 0 940 106" role="img" aria-label="作品回收与校验" style="font-family:PingFang SC,Microsoft YaHei,sans-serif"><title>作品回收与校验</title><defs><marker id="arrow106_0" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#53697A" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow106_1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#00776B" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow106_2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#2458AC" d="M0 0L7 3.5L0 7Z"/></marker><marker id="arrow106_3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#A35718" d="M0 0L7 3.5L0 7Z"/></marker></defs><rect x="7" y="9" width="205" height="86" rx="10" stroke="#CDD9E2" stroke-width="1.3" fill="#F2F6F9"/><text x="109.5" y="47.0" fill="#132E44" font-size="19" font-weight="600" text-anchor="middle">报表或后台</text><text x="109.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">保留原始 ID 文本</text><path d="M212 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow106_0)" /><rect x="247" y="9" width="205" height="86" rx="10" stroke="#EAC89C" stroke-width="1.3" fill="#FFF1DD"/><text x="349.5" y="47.0" fill="#A35718" font-size="19" font-weight="600" text-anchor="middle">身份核对</text><text x="349.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">账号、平台和作品</text><path d="M452 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow106_0)" /><rect x="487" y="9" width="205" height="86" rx="10" stroke="#BCD0EB" stroke-width="1.3" fill="#E9F1FE"/><text x="589.5" y="47.0" fill="#2458AC" font-size="19" font-weight="600" text-anchor="middle">校验统计时间</text><text x="589.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">缺失、冲突与去重</text><path d="M692 52h30" fill="none" stroke="#53697A" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow106_0)" /><rect x="727" y="9" width="205" height="86" rx="10" stroke="#A5D8CB" stroke-width="1.3" fill="#E1F4EF"/><text x="829.5" y="47.0" fill="#00776B" font-size="19" font-weight="600" text-anchor="middle">同一事务写入</text><text x="829.5" y="73.0" fill="#40596B" font-size="16.5" font-weight="400" text-anchor="middle">快照和作品表现</text></svg><figcaption>图 08　按作品编号校验并回写</figcaption></figure><h2>三种回收方式</h2>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>触发和数据口径</th>
+<th>停止或复核条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动导入</td>
+<td>预览 CSV 或 XLSX 第一张表，指定累计数据的统计截至时间，确认后写有效行。</td>
+<td>检查作者、ID、列名与时间。错误行不写入，缺失值不当作零。</td>
+</tr>
+<tr>
+<td>目录监听</td>
+<td>启用后每 10 秒扫描。文件需稳定，按文件名取北京时间，例如 <code>20261201-180000.csv</code>。</td>
+<td>重启继续。文件名不符跳过。失败文件修正后重新保存。原文件由使用人管理。</td>
+</tr>
+<tr>
+<td>后台观测</td>
+<td>专用 Chrome 读取创作者页面当次加载的作品。首次匹配成功后可选每 6 小时回读。</td>
+<td>只覆盖本次加载列表，未翻页。计数下降转核实，授权过期或没有新匹配时暂停，重启需再启用。</td>
+</tr>
+</tbody>
+</table>
+<h2>报表最小契约</h2>
+<table>
+<thead>
+<tr>
+<th>平台</th>
+<th>作品 ID 与必填计数</th>
+<th>可选数据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小红书</td>
+<td><code>_id</code> 为 24 位小写十六进制文本。必填观看、点赞。</td>
+<td>评论、收藏、分享、曝光、账号。</td>
+</tr>
+<tr>
+<td>抖音</td>
+<td><code>作品ID</code> 为 16 至 22 位数字文本。必填播放、点赞。</td>
+<td>评论、收藏、分享、封面展示次数、作者。</td>
+</tr>
+</tbody>
+</table>
+<p>文件上限 5 MB、5,000 行。CSV 支持 UTF-8 和 GB18030。Excel 中将编号列预设为文本。短链接先打开再复制作品长地址。没有作者列时依赖所选账号和已核验编号，禁止按同名标题自动匹配。</p>
+<blockquote>
+<p>指标重复且时间相同则跳过，旧数据、时间冲突或表内重复 ID 进入复核。手工修改观看或点赞后暂停自动覆盖。后台记录观测时间，报表记录统计截至时间，比较前先确认口径。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>09　/　15</b></footer></section><section class="page" id="p10" style="--u:16.4px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">10　经营复盘</div><h1>从作品表现追到有效咨询</h1><p class="intro">观看、点赞、咨询和赢单代表不同事件。工作台用已核实的来源关系把它们并列展示。每次回收保留快照，复盘时先让统计范围和时间一致。</p><h2>两条转化路径</h2>
+<p><strong>匿名线索路径。</strong> 作品发布后在「发布复盘」登记匿名编号、授权和有效性。同一平台、账号、编号只登记一次。可更新有效性及导出 JSONL。独立内容库也支持此路径。</p>
+<p><strong>客户归因路径。</strong> 联用工作台内，客户负责人把同业务的授权客户关联到一篇已发布作品，也可从作品直接 AI 建档。每个客户只有一个当前来源。纠错时先解除原关联，再绑定新作品。撤销授权后解除关联。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算或来源</th>
+<th>解释限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观看与点赞</td>
+<td>作品当前值。首次登记初值为 0，回流或手工更新后变化。</td>
+<td>无快照且未核实时不能把初始 0 解读为无人观看。</td>
+</tr>
+<tr>
+<td>评论、分享、收藏、曝光</td>
+<td>查看最近一次回流的快照。缺失项显示横线。</td>
+<td>累计快照不跨期相加。最多展示本业务最近 300 份中的所选作品。</td>
+</tr>
+<tr>
+<td>有效线索成本</td>
+<td>已填总投入 ÷ 有效线索数。工时折算需包含在总投入中。</td>
+<td>没填成本或没有有效线索时留空。匿名线索与关联咨询不能直接相加。</td>
+</tr>
+<tr>
+<td>赢单金额</td>
+<td>已关联客户名下，阶段为已赢单的商机金额之和。</td>
+<td>可能包含关联之前的商机。金额不代表新增收入、回款或实收佣金。</td>
+</tr>
+</tbody>
+</table>
+<h2>一次复盘怎样影响下一篇内容</h2>
+<p>假定一篇笔记有 735 次观看、45 次点赞、3 条有效线索，总投入 180 元。点赞率约 6.12%，单条有效线索成本为 60 元。即使另有 2 名关联客户，也不能据此认定有 5 个不同的人。</p>
+<p>在「指标历史」逐次确认方舟复盘，提交作品标题、平台、最近快照指标及汇总线索和成交数据。负责人选择一个可验证的改动，例如保持主题不变，将泛泛的课程介绍替换为试听核对清单，再对比相同周期的有效线索成本。</p></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>10　/　15</b></footer></section><section class="page" id="p11" style="--u:14.4px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">11　部署与恢复</div><h1>在一台新 Mac 上启动和迁移</h1><p class="intro">正式业务优先使用联用工作台。保持一个数据目录对应一个写服务。正式库、内容库和演示库分别保存，复制代码不会自动迁移业务数据。</p><h2>安装与启动</h2>
+<p>准备 Python 3.10 或更高版本以及 Google Chrome。打开项目根目录下的终端，首次安装依赖后用启动文件或命令运行。静态界面已编译，普通使用无需安装 Node.js。</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+bash run.sh
+</code></pre>
+<p>双击「启动工作台.command」进入正式库。「体验演示.command」和「启动独立内容库.command」分别对应 <code>bash run.sh demo</code> 与 <code>bash run.sh content</code>。首个正式成员创建主管账号。保持终端运行。关闭服务会中断扫描和定时任务。</p>
+<h2>配置与备份</h2>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>运行规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>存储位置</td>
+<td>默认使用项目内的 <code>.local/</code>。首次启动前可用 <code>SALES_DATA</code> 指定受控父目录。空白工作区先检查路径与端口。</td>
+</tr>
+<tr>
+<td>方舟模型</td>
+<td>默认豆包 Seed 2.1 Lite。目录还含 DeepSeek、GLM、Kimi 和自定义 ep- 接入点。通过工作区设置或 <code>ARK_API_KEY</code> 提供标准 API 密钥。具体开通情况需实测。</td>
+</tr>
+<tr>
+<td>密钥与会话</td>
+<td>登录有效期 12 小时。数据库与 local.key 同机保存，限制目录权限。工作区密钥、浏览器会话与客户数据不得打进发布包。</td>
+</tr>
+<tr>
+<td>备份范围</td>
+<td>主管再次验证密码并设置至少 12 位快照口令。业务文档、渠道任务和快照包含在内。外部原文件、Chrome 登录态和软件依赖单独管理。</td>
+</tr>
+</tbody>
+</table>
+<h2>恢复到全新目录</h2>
+<pre><code class="language-sh">.venv/bin/python -B server.py --data /path/to/empty --restore /path/to/backup.sdb
+.venv/bin/python -B server.py --data /path/to/empty --port 8796
+</code></pre>
+<p>示例适用默认 SQLite 正式库。确认目标没有指向生产 PostgreSQL。恢复独立库时两行都加 <code>--content</code>。启动前隔离外部输入，核对撤权、成员、监听及未决发布任务后再启用。迁移完成前保留原库和密钥。</p></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>11　/　15</b></footer></section><section class="page" id="p12" style="--u:15.1px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">12　工程索引</div><h1>维护人员从哪些文件开始</h1><p class="intro">服务通过同源 POST /api 分发 action。浏览器请求须带工作台请求头，受会话和角色校验。下表按一次业务操作的调用顺序列出入口，便于排错。</p><table>
+<thead>
+<tr>
+<th>职责</th>
+<th>项目文件</th>
+<th>接口或检查点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动和访问</td>
+<td><code>run.sh</code>、<code>server.py</code>、<code>storage.py</code></td>
+<td>setup、login、state、backup。先确认端口、启动模式和数据根目录。</td>
+</tr>
+<tr>
+<td>建档与定制</td>
+<td><code>automation.py</code>、<code>profiles.py</code>、<code>ark_models.py</code></td>
+<td>tryProfile、saveProfile、intake、intakeConfirm。记录方案版本、预览有效期及授权。</td>
+</tr>
+<tr>
+<td>会话接入</td>
+<td><code>sources.py</code>、<code>wechat_zip.py</code>、<code>capture.py</code>、<code>AX.swift</code></td>
+<td>preview、import、watch、axStage。先核对个人身份及消息方向，再查批次和重叠。</td>
+</tr>
+<tr>
+<td>跟进与协作</td>
+<td><code>business.py</code>、<code>intelligence.py</code>、<code>reminders.py</code></td>
+<td>review、coverage、taskAction、deal、transfer。核验负责人、任务状态和证据修订。</td>
+</tr>
+<tr>
+<td>内容生产</td>
+<td><code>growth/__init__.py</code>、<code>growth/editor.py</code>、<code>growth/feeds.py</code></td>
+<td>growthIdeas、growthDraft、growthApprove、growthPublish。关注业务和稿件版本。</td>
+</tr>
+<tr>
+<td>渠道与回流</td>
+<td><code>growth/channels.py</code>、<code>growth/creator.py</code>、<code>growth/reports.py</code></td>
+<td>growthChannel 下的 prepare、submit、bind、existing、read、import 和 analysis。</td>
+</tr>
+<tr>
+<td>工作台界面</td>
+<td><code>ui/</code> 与 <code>growth/</code> 下的 JSX、CSS，<code>static/</code></td>
+<td>前端修改后执行 npm install、npm run build。依赖声明见 package.json，许可在 licenses/。</td>
+</tr>
+<tr>
+<td>演示运行</td>
+<td><code>demo.py</code> 与 <code>examples/channels/</code></td>
+<td>演练所需的两张 PNG 和一段 MP4。正式发布需自行选择获授权素材。</td>
+</tr>
+</tbody>
+</table>
+<h2>出错时如何定位</h2>
+<p><strong>登录后没有渠道入口</strong>　检查是否主管、是否选择正确业务。<strong>作品无法修改</strong>　核对稿件版本及是否存在未处理的发布任务。<strong>指标没有更新</strong>　从绑定 ID、作者、时间、手动锁定和会话逐项检查。</p>
+<blockquote>
+<p>数据库的类型键包括 user、profile、client、library、post、channel、channelJob、channelSnapshot、growthLead 和 audit。客户内的商机、任务与事实随客户文档一起提交。渠道回流在一次事务中写快照及作品，失败时整体回滚。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>12　/　15</b></footer></section><section class="page" id="p13" style="--u:16.6px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">13　验收与演进</div><h1>哪些可以试用，哪些仍需验证</h1><p class="intro">本地验证覆盖应用逻辑与受控页面，真实平台交付需要独立验收。建议按风险从低到高推进，每一步保留能复查的记录。</p><h2>当前验证范围</h2>
+<table>
+<thead>
+<tr>
+<th>范围</th>
+<th>已有证据</th>
+<th>尚需核实</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本机工作台</td>
+<td>临时库验证建档、重复导入、授权、商机、版本冲突及回滚。</td>
+<td>真实来源格式、代表性业务样本和多人长期使用表现。</td>
+</tr>
+<tr>
+<td>渠道演练</td>
+<td>Chrome 隔离页验证图文或视频填稿、单次模拟点击、作品绑定与回流。</td>
+<td>真实页面选择器、上传、账号权限、审核、可见状态及数据延迟。</td>
+</tr>
+<tr>
+<td>模型与微信</td>
+<td>模型用模拟响应验证请求和授权。文件导入与个人微信前台采集为不同能力。</td>
+<td>方舟真实调用的成本和准确性。个人微信当前客户端的可见控件和记录覆盖。</td>
+</tr>
+</tbody>
+</table>
+<h2>建议的试点验收顺序</h2>
+<p><strong>01 · 只读对账。</strong> 每个平台选一个已授权账号、两篇已有作品。核对完整 ID、页面计数、截至时间和统计口径。重复导入相同报表应当没有新增写入。账号不匹配时不应更新。</p>
+<p><strong>02 · 准备发布。</strong> 使用可上传的测试素材。小红书一篇图文、抖音一条视频，停在最终提交前。核验标题、正文、顺序、封面、声明、可见性及是否生成草稿。</p>
+<p><strong>03 · 单条上线。</strong> 经发布人对具体账号和内容逐条确认后再操作。按任务核验唯一作品 ID，区分受理、审核和真实可见。建议在 24、48 小时两个时点对照后台，差异未查清前关闭自动读取。</p>
+<p><strong>04 · 验证销售价值。</strong> 从内容关联一条获授权咨询，确认一项有原句的承诺，完成跟进并记录结果。用有效线索成本、按时完成率和实收记录决定是否扩大。</p>
+<blockquote>
+<p>三期后续　接入外部系统前先验证幂等回执、调度和失败恢复。行业自有的课程供给、履约或财务规则通过独立扩展实现。当前按单组织部署，发布仍需人工确认。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>13　/　15</b></footer></section><section class="page" id="p14" style="--u:15.1px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">14　角色与权限</div><h1>同一个工作台，按角色开放面板</h1><p class="intro">正式工作台由主管分配角色。进入「团队与复盘」可在「成员与权限」新增成员或调整角色，在「角色面板」设置同一角色可以使用的功能。</p><h2>默认分工</h2>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>主要面板</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主管</td>
+<td>全部管理面板、成员、备份、渠道、自动化与审批。</td>
+<td>没有其他负责人的原文或独立对象明细。加密快照涉及全库，请限制接触范围。</td>
+</tr>
+<tr>
+<td>销售</td>
+<td>今日跟进、客户与商机、导入、个人统计、业务对象、知识与任务。</td>
+<td>默认不开放内容获客。只能查看本人客户和被共享的商机。</td>
+</tr>
+<tr>
+<td>内容运营</td>
+<td>内容获客、企业知识。</td>
+<td>无客户档案和渠道登录操作。可维护自己的稿件及匿名线索。</td>
+</tr>
+<tr>
+<td>实施工程师</td>
+<td>实施交付、业务定制、对象、流程、Skill、知识、连接器和运行摘要。</td>
+<td>配置会影响团队。不可读取客户或对象明细、批准任务、设置自动执行或使用渠道账号。</td>
+</tr>
+<tr>
+<td>运维</td>
+<td>运行摘要、连接器和运行审计。</td>
+<td>只能查看状态、计数及简化审计。不能改动连接开关或读取客户。</td>
+</tr>
+</tbody>
+</table>
+<h2>面板、动作和数据分别受控</h2>
+<p><strong>调整面板</strong>　灰色入口为角色固定能力。比如销售兼任内容编辑时，选择销售、勾选内容获客并保存。变更影响同角色全部成员。服务端按当前配置检查后续请求，前台约 12 秒刷新，已打开页面可手动刷新。已有后台流程需单独停用。使用业务对象须同时保留任务入口。</p>
+<p><strong>调整账号</strong>　修改他人角色会使原会话失效。移出销售岗位前需先移交客户和商机。独立对象记录归原账号保留，恢复业务权限才可继续处理。主管不能变更自己。正式工作区与独立内容库分别管理，后者只开放内容相关入口，沿用独立权限。</p>
+<p><strong>演示</strong>　在 8765 右上角选择演示角色。切换使用不同虚构账号，适合验证角色边界。演示数据会保留在演示库中，不能用作正式业务环境。</p>
+<blockquote>
+<p>扩展入口　access.py 定义面板与角色，server.py 校验会话，platform_desk.py 校验动作和数据范围，ui/platform.jsx 提供平台界面。客户端隐藏入口只改善使用体验，数据授权由服务端决定。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>14　/　15</b></footer></section><section class="page" id="p15" style="--u:15.3px"><header><strong>知序　/　FDE 产品与技术设计</strong><span>Mac 本地版　 ·　 2026.12.15</span></header><main><div class="eyebrow">15　三期 · 本地实施</div><h1>把业务事件转成可追踪的内部任务</h1><p class="intro">以报价复核为例。选择通用销售，销售登记报价单，主管批准内部复核任务，再由原登记人完成。全程可用隔离演示，无需模型或外部账号。</p><h2>从业务配置到任务执行</h2>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>操作</th>
+<th>验收方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>业务对象</td>
+<td>定义文本、金额、数字、日期字段与线性状态。可关联本人已有的上级对象记录。</td>
+<td>同名或无效字段会被拒绝。保存后结构固定，变更需新建。</td>
+</tr>
+<tr>
+<td>自动化流程</td>
+<td>选择客户建档、登记业务记录、商机赢单、新增对象记录或推进对象状态，填写待办及时限。</td>
+<td>实施工程师只能配置需审批的流程。仅主管可配置自动建内部待办。</td>
+</tr>
+<tr>
+<td>角色演练</td>
+<td>销售在业务对象中新增报价单。切回主管，在任务与审批中批准。再切回销售完成。</td>
+<td>对象任务在任务面板完成，客户任务回今日跟进处理。重复审批不得生成第二项待办。</td>
+</tr>
+<tr>
+<td>知识与 Skill</td>
+<td>维护知识正文、来源、有效期、关键词及 Agent 工作指引。使用脱敏样例试跑匹配。</td>
+<td>匹配结果在建档和跟进中供人工核对。过期或停用知识不再命中。历史版本可恢复为新版本。</td>
+</tr>
+<tr>
+<td>连接器</td>
+<td>核对授权文件扫描、方舟分析、渠道登记与公开订阅。</td>
+<td>主管可暂停或恢复后续扫描与持续分析。手动操作及在途任务不受影响。</td>
+</tr>
+<tr>
+<td>实施交付</td>
+<td>逐业务填写验收清单与交接说明。</td>
+<td>勾选表示人工记录，仍需实际演练备份、权限和重启。</td>
+</tr>
+</tbody>
+</table>
+<h2>数据和执行范围</h2>
+<p>事件和内部待办在加密数据库的同一事务完成。流程、目标和事件标识共同去重。批准时再次检查目标及流程版本，过期的审批需要驳回。客户撤销授权会清除关联流程结果。业务对象独立于客户档案，不要在对象或共享配置中复制客户隐私。</p>
+<blockquote>
+<p>当前 Agent 与 Skill 提供本地关键词匹配、指引和来源引用。模型分析沿用业务定制中的 Prompt 及方舟授权。流程只创建内部待办，尚无外部 CRM 写回、通用脚本执行、跨企业控制台或无人值守发布。</p>
+</blockquote></main><footer><span>销售助手　 /　 内容获客　 /　 实施工作台</span><b>15　/　15</b></footer></section></body></html>

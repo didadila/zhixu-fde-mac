@@ -1,0 +1,7 @@
+{
+  "name": "salesdesk-local",
+  "private": true,
+  "scripts": {"build":"esbuild ui/app.jsx --bundle --minify --outfile=static/app.js --legal-comments=eof"},
+  "dependencies":{"react":"19.2.4","react-dom":"19.2.4","lucide-react":"0.562.0"},
+  "devDependencies":{"esbuild":"0.25.12"}
+}

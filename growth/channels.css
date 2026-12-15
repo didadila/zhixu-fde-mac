@@ -1,0 +1,239 @@
+.hub {
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hubGrid {
+  display: grid;
+  grid-template-columns: minmax(175px, 23%) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.emptyHub {
+  grid-template-columns: 1fr 1fr;
+}
+.hubFields {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.4fr auto;
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.hub label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: #50617e;
+}
+.hub label.tick {
+  display: flex;
+  align-items: center;
+}
+.hubBox,
+.hubBody {
+  padding: 22px;
+  min-width: 0;
+}
+.hub input:not([type="checkbox"]),
+.hub select {
+  max-width: 100%;
+  min-width: 0;
+  background: #fff;
+  font-size: 13px;
+}
+.hub input[type="file"] {
+  height: auto;
+  padding: 9px;
+}
+.hubMsg,
+.latest {
+  background: #eaf7f3;
+  color: #136856;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+}
+.hubMsg.bad {
+  background: #fff0ec;
+  color: #a74431;
+}
+.hub .existing {
+  padding: 12px 14px;
+  background: #f5f7fc;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.hub .existing form {
+  margin-top: 12px;
+}
+.hubLogo {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: #e6f5f6;
+  color: #19737c;
+  border-radius: 11px;
+}
+.hubLogo.red {
+  background: #fff0f1;
+  color: #d23e62;
+}
+.accountList,
+.hubStep,
+.hubForm,
+.hubLog {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.accountList {
+  gap: 10px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 16px;
+  min-width: 0;
+  font-size: 14px;
+}
+.account.chosen {
+  border-color: #899af4;
+  box-shadow: 0 0 0 1px #899af4;
+}
+.hubTabs {
+  display: flex;
+  gap: 6px;
+  background: #f3f5fa;
+  padding: 4px;
+  border-radius: 11px;
+  margin: 22px 0;
+  overflow: auto;
+}
+.hubTabs button {
+  padding: 8px 14px;
+  flex: 1;
+  white-space: nowrap;
+  color: #65738b;
+  font-size: 13px;
+}
+.hubTabs .active {
+  background: white;
+  box-shadow: 0 2px 5px #23305812;
+  border-radius: 8px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.hubStep,
+.hubLog {
+  border-top: 1px solid var(--line);
+  padding: 18px 0 0;
+}
+.hubLog {
+  margin-top: 20px;
+  font-size: 13px;
+}
+.hub summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+}
+.hub .btn {
+  width: fit-content;
+}
+.hub .latest {
+  background: #f4f7fc;
+  color: #384963;
+  line-height: 1.8;
+}
+.hubNumbers {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.hubNumbers div {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+}
+.hubNumbers b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.hubScroll {
+  overflow-x: auto;
+}
+.hub table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.hub td,
+.hub th {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.hub th {
+  font-weight: 500;
+  color: #6a7892;
+  background: #f6f8fb;
+}
+.hub td:first-child,
+.hub th:first-child {
+  text-align: left;
+}
+@media (max-width: 1080px) {
+  .hubNumbers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hubFields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 880px) {
+  .hubGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .accountList {
+    display: flex;
+    overflow: auto;
+    padding: 2px;
+  }
+  .account {
+    flex: none;
+    max-width: 235px;
+  }
+  .hubBody,
+  .hubBox {
+    padding: 14px;
+  }
+  .hubTabs button {
+    padding: 7px;
+  }
+  .hubNumbers b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 550px) {
+  .hubFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hubNumbers div {
+    padding: 8px;
+  }
+  .hub .btn {
+    white-space: normal;
+    height: auto;
+    min-height: 34px;
+  }
+}

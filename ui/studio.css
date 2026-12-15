@@ -1,0 +1,177 @@
+.recipes button.newBusiness {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+  font-weight: 550;
+}
+.recipes button.newBusiness:hover {
+  filter: brightness(0.94);
+}
+.businessFilter {
+  font-size: 12px;
+  color: #99adce;
+  display: block;
+  margin: -8px 3px 22px;
+}
+.businessFilter select {
+  width: 100%;
+  min-width: 0;
+  color: #ecf1ff;
+  background: #263554;
+  border: 1px solid #394867;
+  border-radius: 8px;
+  margin-top: 6px;
+  padding: 8px;
+  font-size: 13px;
+}
+.engine select {
+  min-width: 0;
+  max-width: 100%;
+}
+.studio {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  align-items: start;
+  gap: 20px;
+}
+.recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.recipes button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: white;
+  color: #556580;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+.recipes button small {
+  margin: 0;
+  color: inherit;
+  opacity: 0.75;
+}
+.recipes button.active {
+  background: #ecf0ff;
+  color: var(--blue);
+  border-color: #bdc9ff;
+  font-weight: 550;
+}
+.smart h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.smart h2 svg,
+.studio h3 svg,
+.result h3 svg {
+  color: var(--blue);
+}
+.studio fieldset,
+.smart fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 12px 0;
+}
+.studio label,
+.smart label,
+.records label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: #4a5671;
+  gap: 6px;
+  margin: 14px 0;
+  font-weight: 500;
+}
+.smart label.tick,
+.studio label.tick {
+  flex-direction: row;
+  line-height: 1.6;
+  color: #5c6986;
+  font-weight: 400;
+}
+.studio textarea,
+.smart textarea {
+  resize: vertical;
+  line-height: 1.7;
+  width: 100%;
+  font-size: 13px;
+}
+.studio .foot {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.studio summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 13px;
+}
+.studio details p,
+.engine {
+  background: #f6f8fd;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.engine label {
+  margin: 0 0 10px;
+}
+.smart {
+  width: min(625px, 100%);
+  padding: 23px 28px;
+}
+.smart .fields label,
+.records .fields label {
+  margin: 0;
+}
+.result {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin: 16px 0 6px;
+  overflow-wrap: anywhere;
+}
+.result .assist {
+  padding: 12px;
+  margin: 12px 0;
+}
+.result .assist p {
+  margin: 4px 0 0;
+}
+.extracts > div {
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr) 45px;
+  gap: 6px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.extracts > div small:last-child {
+  text-align: right;
+}
+.records select {
+  max-width: 100%;
+}
+.records form {
+  padding-bottom: 20px;
+}
+.studio .body {
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .studio .body {
+    padding: 18px;
+  }
+  .recipes button {
+    padding: 8px;
+  }
+}

@@ -1,0 +1,230 @@
+.fdRole {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff2ff;
+  color: #4057c1;
+  padding: 4px 6px 4px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.fdRole select {
+  font-size: 13px;
+  border: none;
+  color: #344fb8;
+  background: transparent;
+  height: 26px;
+  padding: 0 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+aside {
+  padding: 19px 13px 12px;
+}
+aside .workspace {
+  margin: 18px 2px 14px;
+  padding: 10px 11px;
+}
+aside .sectionkey {
+  margin: 10px 13px 4px;
+}
+aside .nav {
+  min-height: 37px;
+  margin: 1px 0;
+  gap: 11px;
+}
+aside .connect {
+  padding: 13px 10px 2px;
+  margin-top: 10px;
+}
+aside .businessFilter {
+  margin-bottom: 2px;
+}
+.fdToolbar,
+.fdToolbar label,
+.fdStrip,
+.fdRow,
+.fdChoices label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fdToolbar {
+  margin-bottom: 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fdToolbar label {
+  font-size: 13px;
+  color: #586882;
+}
+.fdToolbar select {
+  min-width: 180px;
+  max-width: 42vw;
+}
+.fdChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 19px 0;
+  font-size: 13px;
+}
+.fdChoices label:has(input:disabled) {
+  color: #8692a7;
+}
+.fdGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.fde .body > textarea,
+.fdSearch {
+  width: 100%;
+  margin: 16px 0 10px;
+  resize: vertical;
+}
+.fde .body h3 {
+  margin-bottom: 0;
+}
+.fde .line,
+.fde .between,
+.fdRights .between {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fde .line {
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+.fde .line > div:first-child {
+  flex: 1;
+  min-width: 155px;
+}
+.fde .body p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.fde .line.tick {
+  justify-content: start;
+}
+.fde button.line {
+  width: 100%;
+}
+.fde button.line:hover {
+  color: var(--blue);
+}
+.fde progress {
+  height: 9px;
+  width: 100%;
+  margin: 18px 0 6px;
+  accent-color: var(--blue);
+}
+.fde .fdItem,
+.fdTrial {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding: 18px 0 1px;
+  overflow-wrap: anywhere;
+}
+.fdItem h4 {
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.fdStrip {
+  margin: 16px 0 10px;
+  color: #687897;
+  flex-wrap: wrap;
+}
+.fdStrip b {
+  background: #f0f4ff;
+  color: #4059bb;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.fdStrip b:last-child {
+  background: #e6f7f1;
+  color: #177b65;
+}
+.fdRow {
+  background: #f6f8fc;
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+.fdHints details {
+  border-left: 3px solid #94a8f1;
+  padding: 8px 12px;
+  background: #f5f7fc;
+  margin: 10px 0;
+  font-size: 13px;
+  border-radius: 0 8px 8px 0;
+}
+.fdHints summary {
+  color: #3f56b9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.fdHints p {
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+.fde .metric > svg {
+  color: #657edf;
+}
+@media (max-height: 850px) {
+  aside .nav {
+    min-height: 33px;
+    font-size: 13px;
+  }
+  aside .workspace {
+    margin: 12px 2px 7px;
+  }
+  aside .nav svg {
+    width: 17px;
+  }
+}
+@media (max-width: 1100px) {
+  .fdGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fdRole span {
+    display: none;
+  }
+  .fdRole {
+    padding: 3px;
+  }
+}
+@media (max-width: 590px) {
+  .fdRole select {
+    font-size: 12px;
+    max-width: 88px;
+  }
+  header .search {
+    display: none;
+  }
+  .fde .btn {
+    padding: 0 9px;
+  }
+  .fdToolbar select {
+    min-width: 105px;
+  }
+}
+.fdHistory {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #59698c;
+}
+.fdHistory summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.fdHistory[open] {
+  background: #f6f8fc;
+  padding: 11px;
+  border-radius: 9px;
+}
